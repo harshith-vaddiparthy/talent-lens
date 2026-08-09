@@ -53,6 +53,9 @@ export type ChatMessage = {
   role: "user" | "assistant"
   content: string
   status: "complete" | "streaming" | "failed"
+  citationIds?: string[]
+  error?: string
+  retryable?: boolean
 }
 
 export type RagErrorCode =

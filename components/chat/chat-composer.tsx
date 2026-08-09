@@ -7,6 +7,7 @@ import { AttachmentChip } from "@/components/chat/attachment-chip"
 import { Button } from "@/components/ui/button"
 import type {
   ChatAttachment,
+  ProviderHealthResponse,
   RagProvider,
 } from "@/lib/rag/contracts"
 
@@ -15,8 +16,10 @@ const MAX_PDF_BYTES = 20 * 1024 * 1024
 export function ChatComposer({
   prompt,
   provider,
+  providerHealth,
   attachment,
   isStreaming,
+  canRemoveAttachment = true,
   onPromptChange,
   onProviderChange,
   onFileSelected,
@@ -25,8 +28,10 @@ export function ChatComposer({
 }: {
   prompt: string
   provider: RagProvider
+  providerHealth?: ProviderHealthResponse | null
   attachment: ChatAttachment | null
   isStreaming: boolean
+  canRemoveAttachment?: boolean
   onPromptChange: (prompt: string) => void
   onProviderChange: (provider: RagProvider) => void
   onFileSelected: (file: File) => void
@@ -79,6 +84,7 @@ export function ChatComposer({
           <AttachmentChip
             attachment={attachment}
             onRemove={onRemoveAttachment}
+            removable={canRemoveAttachment}
           />
         </div>
       )}
@@ -116,6 +122,7 @@ export function ChatComposer({
             variant="ghost"
             aria-label="Choose PDF"
             render={<label htmlFor={inputId} />}
+            nativeButton={false}
           >
             <PaperclipIcon />
           </Button>
@@ -133,8 +140,24 @@ export function ChatComposer({
             }
             className="h-8 rounded-md border border-border bg-muted/35 px-2 font-mono text-[11px] text-muted-foreground outline-none focus-visible:border-ring focus-visible:ring-2 focus-visible:ring-ring/40 disabled:cursor-not-allowed disabled:opacity-60"
           >
-            <option value="openai">OpenAI</option>
-            <option value="ollama">Ollama</option>
+            <option
+              value="openai"
+              disabled={providerHealth?.providers.openai.available === false}
+            >
+              OpenAI
+              {providerHealth?.providers.openai.available === false
+                ? " · unavailable"
+                : ""}
+            </option>
+            <option
+              value="ollama"
+              disabled={providerHealth?.providers.ollama.available === false}
+            >
+              Ollama
+              {providerHealth?.providers.ollama.available === false
+                ? " · unavailable"
+                : ""}
+            </option>
           </select>
           <Button
             type="submit"

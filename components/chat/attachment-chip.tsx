@@ -21,9 +21,11 @@ const statusLabels: Record<ChatAttachment["status"], string> = {
 export function AttachmentChip({
   attachment,
   onRemove,
+  removable = true,
 }: {
   attachment: ChatAttachment
   onRemove: () => void
+  removable?: boolean
 }) {
   const isPending = ["validating", "extracting", "indexing"].includes(
     attachment.status
@@ -66,6 +68,7 @@ export function AttachmentChip({
         variant="ghost"
         aria-label={`Remove ${attachment.filename}`}
         onClick={onRemove}
+        disabled={!removable}
       >
         <XIcon />
       </Button>

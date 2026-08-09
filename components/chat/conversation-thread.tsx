@@ -1,16 +1,17 @@
-import { BotIcon, UserRoundIcon } from "lucide-react"
+import { BotIcon, LoaderCircleIcon, RotateCcwIcon, UserRoundIcon } from "lucide-react"
 
-import type { ChatMessage, Citation } from "@/lib/rag/contracts"
+import { Button } from "@/components/ui/button"
+import type { ChatMessage } from "@/lib/rag/contracts"
 import { cn } from "@/lib/utils"
 
 export function ConversationThread({
   messages,
-  citations,
   onSelectCitation,
+  onRetry,
 }: {
   messages: ChatMessage[]
-  citations: Citation[]
   onSelectCitation: (id: string) => void
+  onRetry?: (messageId: string) => void
 }) {
   return (
     <div className="space-y-7">
@@ -34,14 +35,38 @@ export function ConversationThread({
                 "rounded-2xl rounded-br-md bg-secondary px-4 py-2.5"
             )}
           >
-            <p className="whitespace-pre-wrap">{message.content}</p>
-            {message.role === "assistant" && citations.length > 0 && (
+            {message.status === "streaming" && !message.content ? (
+              <p className="flex items-center gap-2 text-muted-foreground">
+                <LoaderCircleIcon className="size-3.5 animate-spin" />
+                Searching the document…
+              </p>
+            ) : (
+              <p className="whitespace-pre-wrap">{message.content}</p>
+            )}
+            {message.error && (
+              <p className="mt-2 text-xs text-destructive">{message.error}</p>
+            )}
+            {message.status === "failed" && message.retryable && onRetry && (
+              <Button
+                type="button"
+                size="sm"
+                variant="outline"
+                className="mt-3"
+                onClick={() => onRetry(message.id)}
+              >
+                <RotateCcwIcon />
+                Retry
+              </Button>
+            )}
+            {message.role === "assistant" &&
+              message.citationIds &&
+              message.citationIds.length > 0 && (
               <div className="mt-3 flex flex-wrap gap-1.5">
-                {citations.map((citation, index) => (
+                {message.citationIds.map((citationId, index) => (
                   <button
-                    key={citation.id}
+                    key={citationId}
                     type="button"
-                    onClick={() => onSelectCitation(citation.id)}
+                    onClick={() => onSelectCitation(citationId)}
                     className="rounded border border-accent/25 bg-accent/5 px-1.5 py-0.5 font-mono text-[10px] text-accent focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
                   >
                     [{index + 1}]

@@ -1,7 +1,7 @@
 "use client"
 
 import Link from "next/link"
-import { usePathname } from "next/navigation"
+import { usePathname, useRouter } from "next/navigation"
 import {
   ChartNoAxesCombinedIcon,
   CommandIcon,
@@ -43,6 +43,12 @@ const user = {
 
 export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
   const pathname = usePathname()
+  const router = useRouter()
+
+  function startNewChat() {
+    window.dispatchEvent(new Event("talent-lens:new-chat"))
+    if (pathname !== "/") router.push("/")
+  }
 
   return (
     <Sidebar collapsible="offcanvas" {...props}>
@@ -66,7 +72,7 @@ export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
           <SidebarMenuItem>
             <SidebarMenuButton
               className="bg-primary text-primary-foreground hover:bg-primary/90 hover:text-primary-foreground"
-              render={<Link href="/" />}
+              onClick={startNewChat}
             >
               <PlusIcon />
               <span>New chat</span>
