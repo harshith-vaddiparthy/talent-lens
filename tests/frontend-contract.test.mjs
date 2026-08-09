@@ -4,9 +4,15 @@ import test from "node:test"
 
 const read = (path) => readFile(new URL(`../${path}`, import.meta.url), "utf8")
 
-test("the root route redirects to the dashboard", async () => {
+test("the root route renders chat and local RAG data is ignored", async () => {
   const page = await read("app/page.tsx")
-  assert.match(page, /redirect\(["']\/dashboard["']\)/)
+  const sidebar = await read("components/app-sidebar.tsx")
+  const gitignore = await read(".gitignore")
+
+  assert.doesNotMatch(page, /redirect\(/)
+  assert.match(page, /ChatWorkspace/)
+  assert.match(sidebar, /href=["']\/library["']/)
+  assert.match(gitignore, /^\/?\.data\/$/m)
 })
 
 test("the application is permanently dark and exposes font variables at the root", async () => {
