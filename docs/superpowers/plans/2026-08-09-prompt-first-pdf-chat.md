@@ -769,11 +769,11 @@ DocumentSplitter(
     split_by="word",
     split_length=600,
     split_overlap=75,
-    respect_sentence_boundary=True,
+    respect_sentence_boundary=False,
 )
 ```
 
-The 600-word window approximates the approved 800-token target while using Haystack 3.0's supported splitter units. Add `chunk_id` to metadata, embed through the locked provider, and write with overwrite-safe unique IDs. On any failure, delete partial vectors and preserve a retryable Failed status.
+The 600-word window approximates the approved 800-token target while using Haystack 3.0's supported splitter units. Sentence-boundary mode is intentionally disabled because Haystack otherwise adds NLTK plus a runtime Punkt-model download, which conflicts with the lightweight and offline-friendly requirement. Add `chunk_id` to metadata, embed through the locked provider, and write with overwrite-safe unique IDs. On any failure, delete partial vectors and preserve a retryable Failed status.
 
 - [ ] **Step 5: Verify and commit**
 

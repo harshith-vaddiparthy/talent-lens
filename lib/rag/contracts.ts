@@ -63,6 +63,7 @@ export type RagErrorCode =
   | "image_only_pdf"
   | "provider_unavailable"
   | "conversation_not_found"
+  | "document_already_exists"
   | "document_not_ready"
   | "insufficient_evidence"
   | "upstream_unavailable"

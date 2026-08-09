@@ -18,6 +18,7 @@ from talent_lens_rag.models import (
     ProviderStatus,
 )
 from talent_lens_rag.providers import build_provider_adapters
+from talent_lens_rag.vector_store import ConversationVectorStores
 
 
 ProviderHealthCheck = Callable[[], dict[str, dict[str, Any]]]
@@ -33,6 +34,10 @@ def create_app(
         resolved_settings.talent_lens_data_dir
     )
     provider_adapters = build_provider_adapters(resolved_settings)
+    vector_stores = ConversationVectorStores(repository)
+
+    def cleanup_expired() -> None:
+        repository.cleanup_expired(before_delete=vector_stores.close)
 
     def adapter_health() -> dict[str, dict[str, bool | str | None]]:
         response: dict[str, dict[str, bool | str | None]] = {}
@@ -48,13 +53,17 @@ def create_app(
 
     @asynccontextmanager
     async def lifespan(_app: FastAPI):
-        repository.cleanup_expired()
-        yield
+        cleanup_expired()
+        try:
+            yield
+        finally:
+            vector_stores.close_all()
 
     app = FastAPI(title="Talent Lens RAG", lifespan=lifespan)
     app.state.settings = resolved_settings
     app.state.conversations = repository
     app.state.providers = provider_adapters
+    app.state.vector_stores = vector_stores
     install_error_handlers(app)
 
     def current_provider_health() -> dict[ProviderName, ProviderStatus]:
@@ -74,7 +83,7 @@ def create_app(
 
     @app.get("/health", response_model=HealthResponse)
     def health() -> HealthResponse:
-        repository.cleanup_expired()
+        cleanup_expired()
         return HealthResponse(providers=current_provider_health())
 
     @app.post(
@@ -85,7 +94,7 @@ def create_app(
     def create_conversation(
         request: ConversationCreate,
     ) -> ConversationResponse:
-        repository.cleanup_expired()
+        cleanup_expired()
         provider_status = current_provider_health()[request.provider]
         if not provider_status.available:
             raise RagServiceError(
@@ -119,7 +128,7 @@ def create_app(
         status_code=status.HTTP_204_NO_CONTENT,
     )
     def delete_conversation(conversation_id: UUID) -> Response:
-        repository.delete(conversation_id)
+        vector_stores.close_and_delete(conversation_id)
         return Response(status_code=status.HTTP_204_NO_CONTENT)
 
     return app

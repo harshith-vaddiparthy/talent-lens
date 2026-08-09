@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import os
 import shutil
+from collections.abc import Callable
 from datetime import UTC, datetime, timedelta
 from pathlib import Path
 from uuid import UUID, uuid4
@@ -67,7 +68,15 @@ class ConversationRepository:
             except FileNotFoundError:
                 pass
 
-    def cleanup_expired(self, *, now: datetime | None = None) -> int:
+    def directory_for(self, conversation_id: UUID | str) -> Path:
+        return self._conversation_dir(conversation_id)
+
+    def cleanup_expired(
+        self,
+        *,
+        now: datetime | None = None,
+        before_delete: Callable[[UUID], None] | None = None,
+    ) -> int:
         if not self.conversations_dir.is_dir():
             return 0
 
@@ -92,6 +101,8 @@ class ConversationRepository:
             if record.id != conversation_id:
                 continue
             if record.expires_at <= cleanup_time:
+                if before_delete is not None:
+                    before_delete(conversation_id)
                 self.delete(conversation_id)
                 deleted += 1
         return deleted
