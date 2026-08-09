@@ -20,7 +20,7 @@
 </p>
 
 > [!IMPORTANT]
-> Talent Lens is currently a frontend foundation. The dashboard uses clearly labelled demonstration data and is not connected to employee records. The prompt-first chat, document RAG pipeline, authentication, access controls, and production integrations described below are the next product stages.
+> Talent Lens is under active development. The prompt-first chat interface, Workspace Library preview, dashboard, and ephemeral conversation lifecycle exist today. PDF ingestion, retrieval, model-backed answers, authentication, access controls, and enterprise connectors are not yet production-ready. Dashboard and Library records remain clearly labelled demonstration data.
 
 ![Talent Lens dashboard showing the dark cyberpunk interface and demonstration data](./docs/assets/talent-lens-dashboard.png)
 
@@ -42,14 +42,16 @@ The goal is not to replace HR judgment. It is to reduce search time while making
 | --- | --- | --- |
 | Application shell | Implemented | Responsive shadcn/ui sidebar and dashboard layout |
 | Visual system | Implemented | Dark-only TweakCN cyberpunk theme with Talent Lens branding |
-| Dashboard route | Implemented | `/` redirects to `/dashboard` |
+| Prompt-first chat | Implemented interface | `/` opens the HR document question and attachment experience |
+| Workspace library | Implemented preview | `/library` provides a disclosed, non-persistent demonstration workspace |
+| Dashboard route | Implemented | `/dashboard` remains the analytics destination |
 | Demo transparency | Implemented | In-product notice states that metrics are demonstration data |
 | Quality gates | Implemented | Contract tests, linting, type-checking, production build, and CI |
-| Prompt-first chat | Designed next | PDF attachment, question composer, answer stream, and evidence rail |
-| Workspace library | Designed next | Access-aware document and indexing-status interface |
-| RAG pipeline | Planned | Haystack orchestration with embedded Qdrant retrieval |
-| Model providers | Planned | Ollama as a first-class local provider; OpenAI for the hosted demo path |
-| Enterprise controls | Planned | Authentication, tenant isolation, RBAC, audit trails, and retention policy |
+| Conversation lifecycle | Implemented service foundation | FastAPI creates provider-locked ephemeral conversations with expiry and cleanup |
+| PDF RAG pipeline | In progress | Haystack orchestration with embedded Qdrant retrieval and cited answers |
+| Model providers | In progress | Ollama as a first-class local provider; OpenAI for the hosted demo path |
+| Enterprise integrations | Architecture documented | Connector, identity, policy, semantic, audit, and deletion contracts are specified but not implemented |
+| Enterprise controls | Planned | Authentication, tenant isolation, RBAC/ABAC, audit trails, and retention policy |
 
 ## Product direction
 
@@ -77,9 +79,11 @@ Dashed connections represent planned backend work, not functionality claimed by 
 
 ## Learner resources
 
-The companion library contains the complete workshop guide, prompt library, product blueprint, RAG stack decisions, safe GitHub publishing guidance, Codex personalization prompt, and Cody Shah's credited Knowledge Graph Engineering Brief.
+The companion library contains the complete workshop guide, prompt library, product blueprint, RAG stack decisions, safe GitHub publishing guidance, Codex personalization prompt, Cody Shah's credited Knowledge Graph Engineering Brief, and the Enterprise Integration Blueprint.
 
 **[Open the Talent Lens learner resource library in Google Drive →](https://drive.google.com/drive/folders/1bKYjVwvisEzT22MwVh2js4FcCYkaAg0P)**
+
+**[Read the Enterprise Integration Blueprint in Google Docs →](https://docs.google.com/document/d/13elfVcny04st-bdww7UKnkNnRSBeZyaIqrwrhRw6rzI/edit?usp=drivesdk)**
 
 The folder is shared as **anyone with the link can view**. It does not grant anonymous commenting or editing.
 
@@ -112,7 +116,7 @@ pnpm install --frozen-lockfile
 pnpm dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000). The root route redirects to the current dashboard.
+Open [http://localhost:3000](http://localhost:3000) for the prompt-first chat experience. The Workspace Library preview is at `/library`, and analytics remain at `/dashboard`.
 
 No API key is required for the frontend checkpoint. Do not add real employee information: every current table and metric is demonstration content.
 
@@ -144,6 +148,7 @@ components/
   *.tsx                Dashboard and navigation components
 docs/
   assets/              README and project visuals
+  integrations/        Governed enterprise integration architecture
   superpowers/         Approved design and implementation plan
 hooks/                 Shared React hooks
 lib/                   Shared utilities
@@ -152,6 +157,8 @@ tests/                 Frontend contract tests
 ```
 
 Start with the [frontend foundation design](./docs/superpowers/specs/2026-08-09-frontend-foundation-design.md) and its [implementation plan](./docs/superpowers/plans/2026-08-09-frontend-foundation.md) for the completed checkpoint. The approved [prompt-first PDF chat design](./docs/superpowers/specs/2026-08-09-prompt-first-pdf-chat-design.md) defines the next vertical slice, including Ollama, OpenAI, embedded Qdrant, citations, and the Workspace Library preview.
+
+For the future governed data platform, read the **[Enterprise Integration Blueprint](./docs/integrations/enterprise-integration-blueprint.md)**. It explains how Talent Lens should connect HRIS/HCM and ATS platforms, SAP, databases, warehouses, document stores, identity providers, collaboration tools, model providers, secret managers, and observability systems without bypassing enterprise permissions.
 
 ## Security and privacy principles
 
