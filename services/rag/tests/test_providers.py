@@ -41,19 +41,26 @@ def test_ollama_connection_errors_map_to_unavailable() -> None:
     assert reason == "Ollama is not reachable on this server."
 
 
-def test_openai_embedders_use_the_configured_small_model_and_dimension() -> None:
+def test_openai_components_use_talent_lens_endpoint_and_models(
+    monkeypatch,
+) -> None:
+    monkeypatch.setenv("OPENAI_BASE_URL", "https://wrong.example/v1")
     adapter = OpenAIProviderAdapter(
         settings(
             openai_api_key="test-key",
             openai_embedding_model="text-embedding-3-small",
+            talent_lens_openai_base_url="https://api.openai.com/v1",
         )
     )
 
     assert adapter.embedding_dimension == 1536
+    assert adapter.document_embedder.api_base_url == "https://api.openai.com/v1"
     assert adapter.document_embedder.model == "text-embedding-3-small"
     assert adapter.document_embedder.dimensions == 1536
+    assert adapter.text_embedder.api_base_url == "https://api.openai.com/v1"
     assert adapter.text_embedder.model == "text-embedding-3-small"
     assert adapter.text_embedder.dimensions == 1536
+    assert adapter.chat_generator.api_base_url == "https://api.openai.com/v1"
     assert adapter.chat_generator.model == "gpt-5.6-terra"
 
 

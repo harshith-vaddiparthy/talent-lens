@@ -99,7 +99,12 @@ class DocumentIngestionService:
                 conversation_id, split_documents
             )
             provider = self.providers[conversation.provider]
-            embedded_chunks = provider.embed_documents(chunks)
+            try:
+                embedded_chunks = provider.embed_documents(chunks)
+            except Exception as error:
+                raise self._embedding_service_error(
+                    conversation.provider
+                ) from error
             self._validate_embeddings(
                 embedded_chunks, provider.embedding_dimension
             )
@@ -222,6 +227,26 @@ class DocumentIngestionService:
             for document in documents
         ):
             raise RuntimeError("Provider returned invalid document embeddings.")
+
+    @staticmethod
+    def _embedding_service_error(provider: ProviderName) -> RagServiceError:
+        if provider == ProviderName.OPENAI:
+            message = (
+                "OpenAI could not create document embeddings. Check the API "
+                "key, endpoint, model access, and account limits, then retry."
+            )
+        else:
+            message = (
+                "Ollama could not create document embeddings. Confirm the "
+                "service and configured embedding model are available, then "
+                "retry."
+            )
+        return RagServiceError(
+            status_code=503,
+            code="upstream_unavailable",
+            message=message,
+            retryable=True,
+        )
 
     @staticmethod
     def _write_failed_status(

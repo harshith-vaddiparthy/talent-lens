@@ -159,8 +159,13 @@ def test_embedding_failure_removes_partial_vectors_and_records_retryable_state(
 
     status = service.get_status(conversation.id)
     assert captured.value.code == "upstream_unavailable"
+    assert captured.value.message == (
+        "OpenAI could not create document embeddings. Check the API key, "
+        "endpoint, model access, and account limits, then retry."
+    )
     assert captured.value.retryable is True
     assert status is not None
     assert status.status == "failed"
+    assert status.error == captured.value.message
     assert status.retryable is True
     assert not (repository.directory_for(conversation.id) / "qdrant").exists()

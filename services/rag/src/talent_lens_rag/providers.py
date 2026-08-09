@@ -2,7 +2,6 @@ from __future__ import annotations
 
 import hashlib
 import math
-import os
 import re
 from collections.abc import Iterator
 from dataclasses import replace
@@ -56,20 +55,24 @@ class OpenAIProviderAdapter:
     def __init__(self, settings: Settings) -> None:
         self.settings = settings
         api_key = _openai_secret(settings)
+        api_base_url = settings.talent_lens_openai_base_url.rstrip("/")
         self.document_embedder = OpenAIDocumentEmbedder(
             api_key=api_key,
             model=settings.openai_embedding_model,
             dimensions=self.embedding_dimension,
+            api_base_url=api_base_url,
             progress_bar=False,
         )
         self.text_embedder = OpenAITextEmbedder(
             api_key=api_key,
             model=settings.openai_embedding_model,
             dimensions=self.embedding_dimension,
+            api_base_url=api_base_url,
         )
         self.chat_generator = OpenAIChatGenerator(
             api_key=api_key,
             model=settings.openai_chat_model,
+            api_base_url=api_base_url,
         )
 
     def is_available(self) -> tuple[bool, str | None]:
@@ -214,8 +217,6 @@ def build_provider_adapters(
 
 
 def _openai_secret(settings: Settings) -> Secret:
-    if os.environ.get("OPENAI_API_KEY"):
-        return Secret.from_env_var("OPENAI_API_KEY")
     configured_key = settings.openai_api_key.get_secret_value()
     if configured_key:
         return Secret.from_token(configured_key)
