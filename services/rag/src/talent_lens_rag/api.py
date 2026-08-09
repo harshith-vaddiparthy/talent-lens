@@ -5,7 +5,6 @@ from contextlib import asynccontextmanager
 from typing import Any
 from uuid import UUID
 
-import httpx
 from fastapi import FastAPI, Response, status
 
 from talent_lens_rag.config import Settings
@@ -18,43 +17,10 @@ from talent_lens_rag.models import (
     ProviderName,
     ProviderStatus,
 )
+from talent_lens_rag.providers import build_provider_adapters
 
 
 ProviderHealthCheck = Callable[[], dict[str, dict[str, Any]]]
-
-
-def default_provider_health(
-    settings: Settings,
-) -> dict[str, dict[str, bool | str | None]]:
-    openai_available = bool(
-        settings.openai_api_key.get_secret_value().strip()
-    )
-    providers: dict[str, dict[str, bool | str | None]] = {
-        "openai": {
-            "available": openai_available,
-            "reason": (
-                None
-                if openai_available
-                else "OpenAI is not configured on this server."
-            ),
-        }
-    }
-
-    try:
-        response = httpx.get(
-            f"{settings.ollama_base_url.rstrip('/')}/api/tags",
-            timeout=1.0,
-        )
-        response.raise_for_status()
-    except (httpx.HTTPError, ValueError):
-        providers["ollama"] = {
-            "available": False,
-            "reason": "Ollama is not reachable on this server.",
-        }
-    else:
-        providers["ollama"] = {"available": True, "reason": None}
-
-    return providers
 
 
 def create_app(
@@ -66,9 +32,19 @@ def create_app(
     repository = ConversationRepository(
         resolved_settings.talent_lens_data_dir
     )
-    health_check = provider_health or (
-        lambda: default_provider_health(resolved_settings)
-    )
+    provider_adapters = build_provider_adapters(resolved_settings)
+
+    def adapter_health() -> dict[str, dict[str, bool | str | None]]:
+        response: dict[str, dict[str, bool | str | None]] = {}
+        for provider, adapter in provider_adapters.items():
+            available, reason = adapter.is_available()
+            response[provider.value] = {
+                "available": available,
+                "reason": reason,
+            }
+        return response
+
+    health_check = provider_health or adapter_health
 
     @asynccontextmanager
     async def lifespan(_app: FastAPI):
@@ -78,6 +54,7 @@ def create_app(
     app = FastAPI(title="Talent Lens RAG", lifespan=lifespan)
     app.state.settings = resolved_settings
     app.state.conversations = repository
+    app.state.providers = provider_adapters
     install_error_handlers(app)
 
     def current_provider_health() -> dict[ProviderName, ProviderStatus]:
