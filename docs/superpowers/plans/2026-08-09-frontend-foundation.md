@@ -63,7 +63,7 @@ Expected: `Success! Created app` with no changes to the repository.
 Run from the repository root:
 
 ```bash
-rsync -a --exclude '.git' --exclude 'node_modules' "$scaffold_dir/app/" ./
+rsync -a --exclude '.git' --exclude '.gitignore' --exclude 'node_modules' "$scaffold_dir/app/" ./
 ```
 
 Expected: existing `docs/` and `.git/` remain intact; the root contains the generated Next.js files.
@@ -94,13 +94,52 @@ Create `.nvmrc` with:
 22
 ```
 
-Add to `.gitignore`:
+Replace `.gitignore` with the framework exclusions plus the worktree and secret exclusions:
 
 ```text
+# dependencies
+/node_modules
+/.pnp
+.pnp.*
+.yarn/*
+!.yarn/patches
+!.yarn/plugins
+!.yarn/releases
+!.yarn/versions
+
+# testing
+/coverage
+
+# next.js
+/.next/
+/out/
+
+# production
+/build
+
+# misc
+.DS_Store
+*.pem
+
+# debug
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+.pnpm-debug.log*
+
+# local environments and worktrees
 .superpowers/
+.worktrees/
 .env
 .env.*
 !.env.example
+
+# vercel
+.vercel
+
+# typescript
+*.tsbuildinfo
+next-env.d.ts
 ```
 
 - [ ] **Step 4: Install the scaffold dependencies**
