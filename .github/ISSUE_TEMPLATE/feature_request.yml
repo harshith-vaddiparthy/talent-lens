@@ -1,0 +1,54 @@
+name: Feature request
+description: Propose an improvement to Talent Lens
+title: "[Feature]: "
+labels:
+  - enhancement
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: Problem or learner need
+      description: Explain the user problem before describing a solution.
+    validations:
+      required: true
+
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Proposed outcome
+      description: Describe what should become possible and how success would be verified.
+    validations:
+      required: true
+
+  - type: dropdown
+    id: area
+    attributes:
+      label: Product area
+      options:
+        - Chat and evidence experience
+        - Workspace library
+        - Dashboard and analytics
+        - RAG and retrieval
+        - Ollama provider
+        - OpenAI provider
+        - Security and access control
+        - Documentation and learning resources
+        - Developer experience
+    validations:
+      required: true
+
+  - type: textarea
+    id: risks
+    attributes:
+      label: Risks and tradeoffs
+      description: Note privacy, security, accuracy, accessibility, or operational concerns.
+
+  - type: checkboxes
+    id: scope
+    attributes:
+      label: Scope checks
+      options:
+        - label: I checked for an existing issue covering this request.
+          required: true
+        - label: I understand that planned features must not be presented as already implemented.
+          required: true

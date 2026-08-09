@@ -1,0 +1,8 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Talent Lens learner resources
+    url: https://drive.google.com/drive/folders/1bKYjVwvisEzT22MwVh2js4FcCYkaAg0P
+    about: Open the view-only workshop guides, prompts, and implementation resources.
+  - name: Private security report
+    url: https://github.com/harshith-vaddiparthy/talent-lens/security/advisories/new
+    about: Report vulnerabilities privately instead of opening a public issue.
