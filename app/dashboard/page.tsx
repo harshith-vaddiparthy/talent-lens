@@ -23,6 +23,13 @@ export default function Page() {
         <div className="flex flex-1 flex-col">
           <div className="@container/main flex flex-1 flex-col gap-2">
             <div className="flex flex-col gap-4 py-4 md:gap-6 md:py-6">
+              <div className="mx-4 rounded-lg border border-primary/25 bg-primary/5 px-4 py-3 text-sm text-muted-foreground lg:mx-6">
+                <span className="font-medium text-foreground">
+                  Demonstration data.
+                </span>{" "}
+                This first dashboard validates the Talent Lens layout and visual
+                system. It is not connected to employee records.
+              </div>
               <SectionCards />
               <div className="px-4 lg:px-6">
                 <ChartAreaInteractive />
