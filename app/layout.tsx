@@ -22,10 +22,11 @@ export const metadata: Metadata = {
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html lang="en" className="dark">
-      <body
-        className={`${outfit.variable} ${firaCode.variable} flex min-h-full flex-col antialiased`}
-      >
+    <html
+      lang="en"
+      className={`${outfit.variable} ${firaCode.variable} dark`}
+    >
+      <body className="flex min-h-full flex-col antialiased">
         <TooltipProvider>{children}</TooltipProvider>
       </body>
     </html>

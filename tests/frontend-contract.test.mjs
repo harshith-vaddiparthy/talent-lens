@@ -9,9 +9,12 @@ test("the root route redirects to the dashboard", async () => {
   assert.match(page, /redirect\(["']\/dashboard["']\)/)
 })
 
-test("the application is permanently dark", async () => {
+test("the application is permanently dark and exposes font variables at the root", async () => {
   const layout = await read("app/layout.tsx")
-  assert.match(layout, /<html[^>]+className=["']dark["']/)
+  assert.match(
+    layout,
+    /<html[^>]+className=\{`\$\{outfit\.variable\} \$\{firaCode\.variable\} dark`\}/
+  )
   assert.doesNotMatch(layout, /ThemeProvider|useTheme/)
 })
 
