@@ -137,9 +137,9 @@ The Python `Enum` values and Pydantic field aliases must serialize to these exac
 - Create: `services/rag/.python-version`
 - Create: `services/rag/pyproject.toml`
 
-- [ ] **Step 1: Add the failing web configuration contract**
+- [ ] **Step 1: Replace the obsolete root-redirect contract with the failing chat contract**
 
-Extend `tests/frontend-contract.test.mjs` with checks that `app/page.tsx` no longer imports `redirect`, `/library` appears in the sidebar, and `.data/` is ignored.
+Replace the existing `the root route redirects to the dashboard` test in `tests/frontend-contract.test.mjs` with checks that `app/page.tsx` no longer imports `redirect`, `/library` appears in the sidebar, and `.data/` is ignored.
 
 ```js
 test("the root route renders chat and local RAG data is ignored", async () => {
