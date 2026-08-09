@@ -20,7 +20,7 @@
 </p>
 
 > [!IMPORTANT]
-> Talent Lens is under active development. The prompt-first chat interface, Workspace Library preview, dashboard, and ephemeral conversation lifecycle exist today. PDF ingestion, retrieval, model-backed answers, authentication, access controls, and enterprise connectors are not yet production-ready. Dashboard and Library records remain clearly labelled demonstration data.
+> Talent Lens is under active development. The prompt-first chat, temporary PDF ingestion, embedded Qdrant retrieval, streamed model answers, and page-level citations now work as a local vertical slice. Authentication, access controls, production storage, enterprise connectors, and real workforce analytics are not implemented. Dashboard and Library records remain clearly labelled demonstration data.
 
 ![Talent Lens dashboard showing the dark cyberpunk interface and demonstration data](./docs/assets/talent-lens-dashboard.png)
 
@@ -48,8 +48,8 @@ The goal is not to replace HR judgment. It is to reduce search time while making
 | Demo transparency | Implemented | In-product notice states that metrics are demonstration data |
 | Quality gates | Implemented | Contract tests, linting, type-checking, production build, and CI |
 | Conversation lifecycle | Implemented service foundation | FastAPI creates provider-locked ephemeral conversations with expiry and cleanup |
-| PDF RAG pipeline | In progress | Haystack orchestration with embedded Qdrant retrieval and cited answers |
-| Model providers | In progress | Ollama as a first-class local provider; OpenAI for the hosted demo path |
+| PDF RAG pipeline | Implemented local vertical slice | Page-aware validation, Haystack chunking, embedded Qdrant retrieval, streamed cited answers, and conversation cleanup |
+| Model providers | Implemented adapters | OpenAI completed one live synthetic-PDF smoke test; Ollama is first-class in code and deterministic tests but still needs a live local smoke test |
 | Enterprise integrations | Architecture documented | Connector, identity, policy, semantic, audit, and deletion contracts are specified but not implemented |
 | Enterprise controls | Planned | Authentication, tenant isolation, RBAC/ABAC, audit trails, and retention policy |
 
@@ -59,17 +59,20 @@ The target experience is a prompt-first workspace similar to a research assistan
 
 ```mermaid
 flowchart LR
-  User["HR or talent user"] --> UI["Talent Lens web app<br/>implemented foundation"]
-  UI -. "planned request" .-> API["Access-aware application API"]
-  API -.-> Haystack["Haystack RAG pipeline"]
-  Haystack -.-> Qdrant["Embedded Qdrant"]
-  Haystack -.-> Ollama["Ollama<br/>local and private"]
-  Haystack -.-> OpenAI["OpenAI<br/>demo provider"]
-  Qdrant -.-> Sources["Policies, reports, and approved documents"]
-  Haystack -. "answer plus citations" .-> UI
+  User["HR or talent user"] --> UI["Next.js prompt-first chat"]
+  UI --> Proxy["Same-origin RAG proxy"]
+  Proxy --> API["FastAPI conversation service"]
+  API --> Haystack["Haystack ingestion and retrieval"]
+  Haystack --> Qdrant["Conversation-scoped embedded Qdrant"]
+  Haystack --> Ollama["Ollama adapter<br/>live setup required"]
+  Haystack --> OpenAI["OpenAI adapter<br/>smoke tested"]
+  Sources["One temporary PDF"] --> Haystack
+  Haystack --> Evidence["Answer stream plus page citations"]
+  Evidence --> UI
+  Enterprise["Identity, permissions, durable storage, connectors"] -. "planned" .-> API
 ```
 
-Dashed connections represent planned backend work, not functionality claimed by the current frontend.
+The solid path is the implemented local vertical slice. The dashed enterprise edge remains planned.
 
 ### Provider philosophy
 
@@ -84,6 +87,8 @@ The companion library contains the complete workshop guide, prompt library, prod
 **[Open the Talent Lens learner resource library in Google Drive →](https://drive.google.com/drive/folders/1bKYjVwvisEzT22MwVh2js4FcCYkaAg0P)**
 
 **[Read the Enterprise Integration Blueprint in Google Docs →](https://docs.google.com/document/d/13elfVcny04st-bdww7UKnkNnRSBeZyaIqrwrhRw6rzI/edit?usp=drivesdk)**
+
+**[Work through the PDF RAG Build & Debugging Lab →](https://docs.google.com/document/d/1-Uf5MBZnj7UXrvUZHK4R0gq7cAPbJFPi3AmJBDk2xc0/edit?usp=drivesdk)** — the implemented PDF-to-citation path, the real indexing failure, its durable fix, verification commands, and sanitized copy-ready prompts.
 
 ### Community learner build
 
@@ -106,8 +111,9 @@ The folder is shared as **anyone with the link can view**. It does not grant ano
 | Theme | Dark-only TweakCN cyberpunk preset |
 | Package manager | pnpm 10.15.0 |
 | Supported runtime | Node.js 22 LTS (`>=22 <25`) |
-| Planned RAG | Haystack with embedded Qdrant |
-| Planned model adapters | Ollama and OpenAI |
+| RAG service | Python 3.12, FastAPI 0.141, Haystack 3.0 |
+| Vector index | Conversation-scoped embedded Qdrant |
+| Model adapters | Ollama and OpenAI behind one provider contract |
 
 ## Run locally
 
@@ -115,18 +121,26 @@ The folder is shared as **anyone with the link can view**. It does not grant ano
 
 - Node.js 22 LTS
 - pnpm 10.15.0
+- Python 3.12 and `uv` for the RAG service
 
 ```bash
 git clone https://github.com/harshith-vaddiparthy/talent-lens.git
 cd talent-lens
 corepack enable
 pnpm install --frozen-lockfile
+pnpm rag:sync
 pnpm dev
+```
+
+Start the RAG service in a second terminal:
+
+```bash
+pnpm rag:dev
 ```
 
 Open [http://localhost:3000](http://localhost:3000) for the prompt-first chat experience. The Workspace Library preview is at `/library`, and analytics remain at `/dashboard`.
 
-No API key is required for the frontend checkpoint. Do not add real employee information: every current table and metric is demonstration content.
+The shell and deterministic tests do not need a live provider. Real chat requires either a valid OpenAI configuration or a running Ollama service with the configured chat and embedding models. Keep secrets in an ignored local environment or approved secret manager; never commit them. Do not add real employee information: every current table and metric is demonstration content.
 
 ## Quality checks
 
@@ -134,6 +148,7 @@ Run the same checks enforced by CI:
 
 ```bash
 pnpm test
+pnpm rag:test
 pnpm lint
 pnpm typecheck
 pnpm build
@@ -142,6 +157,7 @@ pnpm build
 | Command | Purpose |
 | --- | --- |
 | `pnpm test` | Verifies the frontend product contract |
+| `pnpm rag:test` | Verifies PDF validation, ingestion, providers, Qdrant retrieval, citations, and API lifecycle |
 | `pnpm lint` | Checks code quality and Next.js conventions |
 | `pnpm typecheck` | Runs TypeScript without emitting files |
 | `pnpm build` | Produces the optimized production application |
@@ -150,8 +166,10 @@ pnpm build
 
 ```text
 app/
+  api/rag/              Same-origin proxy to the Python RAG service
   dashboard/           Current demonstration dashboard
 components/
+  chat/                Prompt, upload, conversation, and evidence interface
   ui/                  Reusable shadcn/ui primitives
   *.tsx                Dashboard and navigation components
 docs/
@@ -161,11 +179,12 @@ docs/
   superpowers/         Approved design and implementation plan
 hooks/                 Shared React hooks
 lib/                   Shared utilities
+services/rag/          FastAPI, Haystack, provider adapters, and embedded Qdrant
 tests/                 Frontend contract tests
 .github/                CI and collaboration templates
 ```
 
-Start with the [frontend foundation design](./docs/superpowers/specs/2026-08-09-frontend-foundation-design.md) and its [implementation plan](./docs/superpowers/plans/2026-08-09-frontend-foundation.md) for the completed checkpoint. The approved [prompt-first PDF chat design](./docs/superpowers/specs/2026-08-09-prompt-first-pdf-chat-design.md) defines the next vertical slice, including Ollama, OpenAI, embedded Qdrant, citations, and the Workspace Library preview.
+Start with the [frontend foundation design](./docs/superpowers/specs/2026-08-09-frontend-foundation-design.md), then read the implemented [prompt-first PDF chat design](./docs/superpowers/specs/2026-08-09-prompt-first-pdf-chat-design.md) and [PDF RAG Build & Debugging Lab](./docs/learner-resources/pdf-rag-build-debugging-lab.md). Together they explain the product contract, OpenAI/Ollama boundary, embedded Qdrant lifecycle, citations, and the Workspace Library preview.
 
 For the future governed data platform, read the **[Enterprise Integration Blueprint](./docs/integrations/enterprise-integration-blueprint.md)**. It explains how Talent Lens should connect HRIS/HCM and ATS platforms, SAP, databases, warehouses, document stores, identity providers, collaboration tools, model providers, secret managers, and observability systems without bypassing enterprise permissions.
 
