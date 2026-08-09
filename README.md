@@ -79,11 +79,19 @@ Dashed connections represent planned backend work, not functionality claimed by 
 
 ## Learner resources
 
-The companion library contains the complete workshop guide, prompt library, product blueprint, RAG stack decisions, safe GitHub publishing guidance, Codex personalization prompt, Cody Shah's credited Knowledge Graph Engineering Brief, and the Enterprise Integration Blueprint.
+The companion library contains the complete workshop guide, prompt library, product blueprint, RAG stack decisions, safe GitHub publishing guidance, Codex personalization prompt, Cody Shah's credited Knowledge Graph Engineering Brief, the Enterprise Integration Blueprint, and credited community learner builds.
 
 **[Open the Talent Lens learner resource library in Google Drive →](https://drive.google.com/drive/folders/1bKYjVwvisEzT22MwVh2js4FcCYkaAg0P)**
 
 **[Read the Enterprise Integration Blueprint in Google Docs →](https://docs.google.com/document/d/13elfVcny04st-bdww7UKnkNnRSBeZyaIqrwrhRw6rzI/edit?usp=drivesdk)**
+
+### Community learner build
+
+**[Explore the Talent Atlas Build Library →](https://outskill-learner-resources.vercel.app/)** — created by learner **Syed Hasan** as his own product and implementation path, using Instructor Harshith's Talent Lens materials as an attributed reference.
+
+**[Read the complete Syed Hasan Build Library guide →](https://docs.google.com/document/d/1TjkFcZqOmPdxdmiInQ2NxtnO9cF_lBTPZpay-yJxIIw/edit?usp=drivesdk)**
+
+The companion guide maps the site's product blueprint, RAG architecture, six-stage build sequence, 14-prompt vault, eight sanitized resource mirrors, ownership boundaries, and safe reuse guidance. Talent Atlas is a learner adaptation, not the official Talent Lens codebase.
 
 The folder is shared as **anyone with the link can view**. It does not grant anonymous commenting or editing.
 
@@ -149,6 +157,7 @@ components/
 docs/
   assets/              README and project visuals
   integrations/        Governed enterprise integration architecture
+  learner-resources/   Credited community learner-resource guides
   superpowers/         Approved design and implementation plan
 hooks/                 Shared React hooks
 lib/                   Shared utilities
