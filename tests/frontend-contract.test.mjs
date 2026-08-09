@@ -11,7 +11,7 @@ test("the root route renders chat and local RAG data is ignored", async () => {
 
   assert.doesNotMatch(page, /redirect\(/)
   assert.match(page, /ChatWorkspace/)
-  assert.match(sidebar, /href=["']\/library["']/)
+  assert.match(sidebar, /title:\s*["']Library["'],\s*href:\s*["']\/library["']/)
   assert.match(gitignore, /^\/?\.data\/$/m)
 })
 

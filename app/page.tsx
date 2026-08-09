@@ -1,5 +1,10 @@
-import { redirect } from "next/navigation"
+import { ChatWorkspace } from "@/components/chat/chat-workspace"
+import { TalentLensShell } from "@/components/talent-lens-shell"
 
 export default function Home() {
-  redirect("/dashboard")
+  return (
+    <TalentLensShell>
+      <ChatWorkspace />
+    </TalentLensShell>
+  )
 }
