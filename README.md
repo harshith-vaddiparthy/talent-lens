@@ -10,7 +10,7 @@
   <img alt="Next.js 16" src="https://img.shields.io/badge/Next.js-16-000000?logo=next.js" />
   <img alt="TypeScript" src="https://img.shields.io/badge/TypeScript-5-3178C6?logo=typescript&logoColor=white" />
   <img alt="Ollama planned" src="https://img.shields.io/badge/Ollama-first--class%20provider-111111" />
-  <a href="./LICENSE"><img alt="Apache 2.0" src="https://img.shields.io/badge/License-Apache%202.0-D22128" /></a>
+  <a href="./LICENSE"><img alt="MIT License" src="https://img.shields.io/badge/License-MIT-yellow.svg" /></a>
 </p>
 
 <p align="center">
@@ -170,4 +170,4 @@ Read [CONTRIBUTING.md](./CONTRIBUTING.md), follow the [Code of Conduct](./CODE_O
 
 ## License
 
-Talent Lens is available under the [Apache License 2.0](./LICENSE). This permissive license was selected for learner and commercial reuse while providing an explicit patent grant.
+Talent Lens is available under the [MIT License](./LICENSE). Learners, teams, and companies may use, copy, modify, publish, distribute, sublicense, sell, and build commercial or non-commercial products from the code. The copyright and MIT permission notice must remain with copies or substantial portions of the software, and the software is provided without warranty.

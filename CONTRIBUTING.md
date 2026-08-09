@@ -58,4 +58,4 @@ Keep generated files and unrelated formatting changes out of the diff. Do not we
 
 Do not disclose vulnerabilities in public issues. Follow [SECURITY.md](./SECURITY.md).
 
-By contributing, you agree that your contributions are licensed under the Apache License 2.0 and that you will follow the [Code of Conduct](./CODE_OF_CONDUCT.md).
+By contributing, you agree that your contributions are licensed under the MIT License and that you will follow the [Code of Conduct](./CODE_OF_CONDUCT.md).
